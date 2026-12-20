@@ -58,14 +58,26 @@ function clearAllTasks() {
 function updateTaskList() {
   const taskList = document.getElementById("task-list");
   const tasks = Array.from(taskList.children).map(
-    (listItem) => listItem.querySelector("span").textContent,
+    (listItem) => {
+      return {
+        text: listItem.querySelector("span").textContent,
+        completed: listItem.classList.contains("completed"),
+      };
+    }
   );
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
 function loadTasks() {
   const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-  tasks.forEach((task) => addTask(task));
+  tasks.forEach((task) => {
+    addTask(task.text);
+    if (task.completed) {
+      const taskList = document.getElementById("task-list");
+      const listItem = taskList.lastChild;
+      listItem.classList.add("completed");
+    }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", loadTasks);
